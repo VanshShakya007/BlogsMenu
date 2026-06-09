@@ -1,0 +1,8 @@
+/* ... spinner css ... */.blog-post-card a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.blog-post-card a:hover {
+    text-decoration: underline; /* Optional: adds a visual cue on hover */
+}

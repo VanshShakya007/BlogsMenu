@@ -1,42 +1,46 @@
-import { createContext, use, useState } from "react"
-import { baseUrl } from "../baseUrl"
-//step 1
-export const appContext = createContext()
+import { createContext, useState } from "react";
+import { baseUrl } from "../baseUrl";
 
-export default function appContextProvider({ children }) {
-    const [loading, setLoading] = useState(false)
-    const [posts, setPosts] = useState([])
-    const [page, setPage] = useState(1)
-    const [totalPages, setTotalPages] = useState(null)
+export const appContext = createContext();
 
+export default function AppContextProvider({ children }) {
+    const [loading, setLoading] = useState(false);
+    const [posts, setPosts] = useState([]);
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(null);
 
-    //data filling pending
-    async function fetchBlogPosts(page = 1) {
-        setLoading(true)
-
-        let url = `${baseUrl}?page=${page}`
+    async function fetchBlogPosts(page = 1, tag = null, category = null) {
+        setLoading(true);
+        // Base URL ke aage hum direct query parameters lagayenge
+        let url = `${baseUrl}?page=${page}`;
+        
+        if (tag) {
+            url += `&tag=${tag}`;
+        }
+        if (category) {
+            url += `&category=${category}`;
+        }
+        
         try {
-            const result = await fetch(url)
-            const data = await result.json()
-            console.log(data)
-            setPage(data.page)
-            setPosts(data.posts)
-            setTotalPages(data.totalPages)
+            const result = await fetch(url);
+            const data = await result.json();
+            setPage(data.page);
+            setPosts(data.posts || []);
+            setTotalPages(data.totalPages);
+        } catch (error) {
+            console.error("Error in fetching data:", error);
+            setPage(1);
+            setPosts([]);
+            setTotalPages(null);
         }
-        catch (error) {
-            console.log("Error in fetching data")
-            setPage(1)
-            setPosts([])
-            setTotalPages(null)
-
-        }
-        setLoading(false)
+        setLoading(false);
     }
 
     function handlePageChange(page) {
-        setPage(page)
-        fetchBlogPosts(page)
+        setPage(page);
+        fetchBlogPosts(page);
     }
+
     const value = {
         posts,
         setPosts,
@@ -48,9 +52,11 @@ export default function appContextProvider({ children }) {
         setTotalPages,
         fetchBlogPosts,
         handlePageChange
-    }
-    //step 2
-    return <appContext.Provider value={value}>
-        {children}
-    </appContext.Provider>
+    };
+
+    return (
+        <appContext.Provider value={value}>
+            {children}
+        </appContext.Provider>
+    );
 }
